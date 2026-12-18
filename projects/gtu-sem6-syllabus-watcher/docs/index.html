@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>GTU Sem 6 Syllabus Watcher</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background: #101827; color: #eef2ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 28px 16px; }
+    main { max-width: 820px; margin: 0 auto; }
+    .panel { background: #192437; border: 1px solid #34435b; border-radius: 18px; padding: 24px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.5rem, 4vw, 2.2rem); }
+    .muted { color: #aebbd0; line-height: 1.55; }
+    .status { display: inline-block; margin: 18px 0 8px; padding: 8px 14px; border-radius: 999px; font-weight: 750; letter-spacing: .06em; background: #35445d; }
+    .UPDATED { background: #145b46; color: #d5fff0; }
+    .WAITING { background: #59461a; color: #fff0bd; }
+    .UNKNOWN { background: #60313b; color: #ffe0e4; }
+    dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 14px; margin: 22px 0; }
+    dl div { background: #111c2d; border-radius: 12px; padding: 12px; }
+    dt { color: #aebbd0; font-size: .78rem; margin-bottom: 5px; }
+    dd { margin: 0; font-weight: 650; }
+    a { color: #9bc7ff; overflow-wrap: anywhere; }
+    li { margin: 12px 0; line-height: 1.45; }
+    .notice { border-top: 1px solid #34435b; margin-top: 20px; padding-top: 16px; }
+    #message { line-height: 1.55; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="panel">
+    <p class="muted">GTU syllabus publication monitor</p>
+    <h1>BE Computer Engineering — Semester 6</h1>
+    <p class="muted">Target academic year: <strong>2027–28</strong></p>
+    <div id="status" class="status">LOADING</div>
+    <p id="message" class="muted">Reading the latest check result…</p>
+    <dl>
+      <div><dt>Branch</dt><dd id="branch">Computer Engineering (07)</dd></div>
+      <div><dt>Semester</dt><dd id="semester">6</dd></div>
+      <div><dt>Target year</dt><dd id="year">2027–28</dd></div>
+      <div><dt>Last checked (UTC)</dt><dd id="checked">Not checked yet</dd></div>
+    </dl>
+    <h2>Detected subjects</h2>
+    <ul id="subjects"><li class="muted">No subject list has been detected yet.</li></ul>
+    <p class="notice muted">Source: <a id="source" href="https://gturanker.org/syllabus/BE/07/6/" target="_blank" rel="noopener">GTU Ranker syllabus page</a></p>
+    <p class="muted">This page refreshes its data every five minutes. A detected update should always be verified against the source PDF.</p>
+  </section>
+</main>
+<script>
+async function refreshStatus() {
+  const statusEl = document.getElementById("status");
+  try {
+    const response = await fetch("./status.json?ts=" + Date.now(), { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    statusEl.textContent = data.status || "UNKNOWN";
+    statusEl.className = "status " + (data.status || "UNKNOWN");
+    document.getElementById("message").textContent = data.message || "No message supplied.";
+    document.getElementById("branch").textContent = (data.branch_name || "Branch") + " (" + (data.branch_code || "") + ")";
+    document.getElementById("semester").textContent = data.semester ?? "—";
+    document.getElementById("year").textContent = data.target_academic_year || "—";
+    document.getElementById("checked").textContent = data.checked_at_utc ? new Date(data.checked_at_utc).toLocaleString() : "Not checked yet";
+    const source = document.getElementById("source");
+    source.href = data.source_url || source.href;
+    const list = document.getElementById("subjects");
+    list.replaceChildren();
+    if (!data.subjects || data.subjects.length === 0) {
+      const item = document.createElement("li");
+      item.className = "muted";
+      item.textContent = "No subject list has been detected yet.";
+      list.appendChild(item);
+    } else {
+      data.subjects.forEach(subject => {
+        const item = document.createElement("li");
+        item.textContent = (subject.columns || []).join(" — ");
+        (subject.pdf_links || []).forEach(link => {
+          const anchor = document.createElement("a");
+          anchor.href = link.url;
+          anchor.target = "_blank";
+          anchor.rel = "noopener";
+          anchor.textContent = " " + (link.label || "PDF");
+          item.appendChild(anchor);
+        });
+        list.appendChild(item);
+      });
+    }
+  } catch (error) {
+    statusEl.textContent = "UNKNOWN";
+    statusEl.className = "status UNKNOWN";
+    document.getElementById("message").textContent = "Could not load status.json: " + error.message;
+  }
+}
+refreshStatus();
+setInterval(refreshStatus, 5 * 60 * 1000);
+</script>
+</body>
+</html>
