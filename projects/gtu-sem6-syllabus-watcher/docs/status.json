@@ -1,12 +1,12 @@
 {
-  "status": "WAITING",
-  "message": "The first automated check has not run yet.",
+  "status": "UNKNOWN",
+  "message": "Could not fetch or parse the source page: HTTPError: 403 Client Error: Forbidden for url: https://gturanker.org/syllabus/BE/07/6/",
   "source_url": "https://gturanker.org/syllabus/BE/07/6/",
   "branch_code": "07",
   "branch_name": "Computer Engineering",
   "semester": 6,
   "target_academic_year": "2027-28",
   "check_interval_hours": 24,
-  "checked_at_utc": null,
+  "checked_at_utc": "2026-12-18T06:08:09.479577+00:00",
   "subjects": []
 }
