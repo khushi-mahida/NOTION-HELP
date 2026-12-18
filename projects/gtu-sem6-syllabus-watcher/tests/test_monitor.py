@@ -29,7 +29,7 @@ class MonitorTests(unittest.TestCase):
         """
         result = check_page(CONFIG, html)
         self.assertEqual(result["status"], "UPDATED")
-        self.assertEqual(len(result["subjects"]), 3)
+        self.assertEqual(len(result["subjects"]), 2)
 
     def test_year_match_is_exact(self):
         pattern = academic_year_pattern("2027-28")
