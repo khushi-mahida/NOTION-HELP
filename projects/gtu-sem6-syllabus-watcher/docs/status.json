@@ -1,0 +1,12 @@
+{
+  "status": "WAITING",
+  "message": "The first automated check has not run yet.",
+  "source_url": "https://gturanker.org/syllabus/BE/07/6/",
+  "branch_code": "07",
+  "branch_name": "Computer Engineering",
+  "semester": 6,
+  "target_academic_year": "2027-28",
+  "check_interval_hours": 24,
+  "checked_at_utc": null,
+  "subjects": []
+}
