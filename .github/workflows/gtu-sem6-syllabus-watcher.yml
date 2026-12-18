@@ -8,6 +8,7 @@ on:
     paths:
       - "projects/gtu-sem6-syllabus-watcher/**"
       - ".github/workflows/gtu-sem6-syllabus-watcher.yml"
+      - "!projects/gtu-sem6-syllabus-watcher/docs/status.json"
 
 permissions:
   contents: write
@@ -37,6 +38,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
 
       - name: Run syllabus monitor
         run: python monitor.py
